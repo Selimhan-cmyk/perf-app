@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Performans">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F3F5FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C111C" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<title>Performans Değerlendirme</title>
+<style>
+  :root {
+    --bg: #F3F5FA;
+    --card: #FFFFFF;
+    --fg: #141B2D;
+    --muted: #5B6578;
+    --line: #E3E7EF;
+    --acc: #134898;
+    --acc-fg: #FFFFFF;
+    --err: #B3261E;
+    --err-bg: #FBE8E6;
+    --tip-bg: #EAF0FA;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0C111C;
+      --card: #161D2B;
+      --fg: #E8ECF4;
+      --muted: #9AA6BA;
+      --line: #27324A;
+      --acc: #4D88E8;
+      --acc-fg: #FFFFFF;
+      --err: #FF8A80;
+      --err-bg: #40201D;
+      --tip-bg: #1B273D;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  }
+  .wrap {
+    width: 100%;
+    max-width: 400px;
+    display: grid;
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px 20px;
+    box-shadow: 0 10px 30px rgba(12, 17, 28, 0.06);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .head img {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    flex: none;
+  }
+  .head h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.25;
+  }
+  .head p {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .pw-row {
+    display: flex;
+    gap: 8px;
+  }
+  input[type="password"], input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    padding: 0 12px;
+    font-size: 16px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--acc);
+  }
+  .toggle {
+    height: 46px;
+    padding: 0 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .submit {
+    margin-top: 12px;
+    width: 100%;
+    height: 48px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--acc);
+    color: var(--acc-fg);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .submit:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .err {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--err-bg);
+    color: var(--err);
+    font-size: 0.85rem;
+    display: none;
+  }
+  .tip {
+    background: var(--tip-bg);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+  .tip b { display: block; margin-bottom: 4px; }
+  .loading {
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--muted);
+    padding: 18px 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="autoBox" style="display:none">
+    <div class="loading">Uygulama açılıyor…</div>
+  </div>
+
+  <div class="card" id="gateBox">
+    <div class="head">
+      <img src="./icon-180.png" alt="">
+      <div>
+        <h1>Performans Değerlendirme</h1>
+        <p>Devam etmek için giriş parolasını girin.</p>
+      </div>
+    </div>
+    <form id="unlockForm">
+      <label for="pw">Giriş Parolası</label>
+      <div class="pw-row">
+        <input id="pw" type="password" autocomplete="current-password" placeholder="Parolayı yazın" required>
+        <button type="button" class="toggle" id="togglePw">Göster</button>
+      </div>
+      <button type="submit" class="submit" id="submitBtn">Giriş Yap</button>
+      <div class="err" id="errBox"></div>
+    </form>
+  </div>
+
+  <div class="tip" id="iosTip" style="display:none">
+    <b>iPhone Ana Ekrana Ekleme</b>
+    1) Alttaki <b>Paylaş</b> simgesine basın ve <b>“Ana Ekrana Ekle”</b> seçeneğini seçin.<br>
+    2) Ana ekrandaki ikondan açıp parolayı <b>1 kez</b> girin; sonraki açılışlarda doğrudan açılır.
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+  const DB_NAME = "perf_pwa_vault";
+  const STORE = "keys";
+  const KEY_ID = "appKey";
+
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+  if (isIOS && !isStandalone) {
+    document.getElementById("iosTip").style.display = "block";
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(function() {});
+  }
+
+  function openVault() {
+    return new Promise(function(resolve, reject) {
+      if (!window.indexedDB) return reject(new Error("no-idb"));
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function() {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+      };
+      req.onsuccess = function() { resolve(req.result); };
+      req.onerror = function() { reject(req.error); };
+    });
+  }
+
+  function idbGet(key) {
+    return openVault().then(function(db) {
+      return new Promise(function(resolve) {
+        const tx = db.transaction(STORE, "readonly");
+        const req = tx.objectStore(STORE).get(key);
+        req.onsuccess = function() { resolve(req.result || null); };
+        req.onerror = function() { resolve(null); };
+      });
+    }).catch(function() { return null; });
+  }
+
+  function idbSet(key, val) {
+    return openVault().then(function(db) {
+      return new Promise(function(resolve) {
+        const tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).put(val, key);
+        tx.oncomplete = function() { resolve(); };
+        tx.onerror = function() { resolve(); };
+      });
+    }).catch(function() {});
+  }
+
+  function idbDel(key) {
+    return openVault().then(function(db) {
+      return new Promise(function(resolve) {
+        const tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).delete(key);
+        tx.oncomplete = function() { resolve(); };
+        tx.onerror = function() { resolve(); };
+      });
+    }).catch(function() {});
+  }
+
+  function parseEnc(buf) {
+    const u8 = new Uint8Array(buf);
+    if (u8.length < 38) throw new Error("Geçersiz paket");
+    const magic = String.fromCharCode(u8[0], u8[1], u8[2], u8[3], u8[4]);
+    if (magic !== "PERF1") throw new Error("Bilinmeyen format");
+    const view = new DataView(buf);
+    const iterations = view.getUint32(5, false);
+    const salt = u8.slice(9, 25);
+    const iv = u8.slice(25, 37);
+    const ciphertext = u8.slice(37);
+    return { iterations: iterations, salt: salt, iv: iv, ciphertext: ciphertext };
+  }
+
+  function fetchEnc() {
+    return fetch("./app.enc", { cache: "no-cache" }).then(function(res) {
+      if (!res.ok) throw new Error("Uygulama paketi indirilemedi");
+      return res.arrayBuffer();
+    }).then(parseEnc);
+  }
+
+  async function deriveKey(password, salt, iterations) {
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey(
+      "raw",
+      enc.encode(password),
+      "PBKDF2",
+      false,
+      ["deriveKey"]
+    );
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: salt, iterations: iterations, hash: "SHA-256" },
+      baseKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["decrypt"]
+    );
+  }
+
+  async function decryptHtml(key, iv, ciphertext) {
+    const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, ciphertext);
+    return new TextDecoder("utf-8").decode(plainBuf);
+  }
+
+  function bootApp(html) {
+    const pwaHead =
+      '<meta name="apple-mobile-web-app-capable" content="yes">' +
+      '<meta name="apple-mobile-web-app-title" content="Performans">' +
+      '<meta name="apple-mobile-web-app-status-bar-style" content="default">' +
+      '<meta name="theme-color" content="#F3F5FA" media="(prefers-color-scheme: light)">' +
+      '<meta name="theme-color" content="#0C111C" media="(prefers-color-scheme: dark)">' +
+      '<link rel="manifest" href="./manifest.webmanifest">' +
+      '<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">' +
+      '<script>(function(){' +
+      'if(!window.Native){' +
+      'window.Native={' +
+      'share:function(t){var s=String(t||"");if(navigator.share){navigator.share({text:s}).catch(function(e){if(e&&e.name==="AbortError")return;if(navigator.clipboard)navigator.clipboard.writeText(s).catch(function(){});});}else if(navigator.clipboard){navigator.clipboard.writeText(s).catch(function(){});}},' +
+      'copy:function(t){var s=String(t||"");if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).catch(function(){});}else{try{var ta=document.createElement("textarea");ta.value=s;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}catch(e){}}},' +
+      'print:function(){window.print();},' +
+      'fotoTemizle:function(){}' +
+      '};}' +
+      'if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(function(){});}' +
+      '})();<\/script>';
+
+    const patched = html.replace(/<head>/i, "<head>" + pwaHead);
+    document.open();
+    document.write(patched);
+    document.close();
+  }
+
+  const gateBox = document.getElementById("gateBox");
+  const autoBox = document.getElementById("autoBox");
+  const errBox = document.getElementById("errBox");
+  const pwInput = document.getElementById("pw");
+  const toggleBtn = document.getElementById("togglePw");
+  const submitBtn = document.getElementById("submitBtn");
+
+  toggleBtn.addEventListener("click", function() {
+    const isPw = pwInput.type === "password";
+    pwInput.type = isPw ? "text" : "password";
+    toggleBtn.textContent = isPw ? "Gizle" : "Göster";
+  });
+
+  function showErr(msg) {
+    errBox.textContent = msg;
+    errBox.style.display = "block";
+  }
+
+  (async function tryAutoUnlock() {
+    try {
+      const savedKey = await idbGet(KEY_ID);
+      if (!savedKey) return;
+      gateBox.style.display = "none";
+      autoBox.style.display = "block";
+      const pkg = await fetchEnc();
+      const html = await decryptHtml(savedKey, pkg.iv, pkg.ciphertext);
+      bootApp(html);
+    } catch (e) {
+      await idbDel(KEY_ID);
+      autoBox.style.display = "none";
+      gateBox.style.display = "block";
+    }
+  })();
+
+  document.getElementById("unlockForm").addEventListener("submit", async function(ev) {
+    ev.preventDefault();
+    errBox.style.display = "none";
+    const password = pwInput.value.trim();
+    if (!password) return;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Doğrulanıyor…";
+    try {
+      const pkg = await fetchEnc();
+      const key = await deriveKey(password, pkg.salt, pkg.iterations);
+      const html = await decryptHtml(key, pkg.iv, pkg.ciphertext);
+      await idbSet(KEY_ID, key);
+      bootApp(html);
+    } catch (e) {
+      showErr("Parola hatalı veya paket açılamadı.");
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Giriş Yap";
+    }
+  });
+})();
+</script>
+</body>
+</html>
