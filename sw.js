@@ -1,4 +1,4 @@
-const CACHE_NAME = "perf-pwa-v34-2";
+const CACHE_NAME = "perf-pwa-v34-3";
 const PRECACHE = [
   "./",
   "./index.html",
