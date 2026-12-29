@@ -1,7 +1,9 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta http-equiv="Content-Language" content="tr">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Performans">
@@ -308,6 +310,8 @@
 
   function bootApp(html) {
     const pwaHead =
+      '<meta name="google" content="notranslate">' +
+      '<meta http-equiv="Content-Language" content="tr">' +
       '<meta name="apple-mobile-web-app-capable" content="yes">' +
       '<meta name="apple-mobile-web-app-title" content="Performans">' +
       '<meta name="apple-mobile-web-app-status-bar-style" content="default">' +
@@ -326,7 +330,9 @@
       'if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(function(){});}' +
       '})();<\/script>';
 
-    const patched = html.replace(/<head>/i, "<head>" + pwaHead);
+    const patched = html
+      .replace(/<html\b[^>]*>/i, '<html lang="tr" translate="no" class="notranslate">')
+      .replace(/<head>/i, "<head>" + pwaHead);
     document.open();
     document.write(patched);
     document.close();
